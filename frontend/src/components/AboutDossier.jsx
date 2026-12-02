@@ -152,52 +152,54 @@ export default function AboutDossier() {
                 }
               }}
               aria-label="Arpan Pramanik portrait — hover or press to toggle color"
-              className="group relative w-full min-h-[420px] sm:min-h-[480px] lg:min-h-0 rounded-2xl border border-[var(--border)] bg-[#060608] overflow-hidden cursor-pointer select-none shadow-lg"
+              className="group relative w-full min-h-[440px] sm:min-h-[500px] lg:min-h-0 rounded-2xl border border-[var(--border)] bg-black overflow-hidden cursor-pointer select-none shadow-lg flex items-end justify-center pt-6 px-6 sm:pt-7 sm:px-7"
             >
-              {/* Subtle Vertical Display Typography along Left Edge */}
+              {/* Subtle Vertical Display Typography along Left Margin */}
               <div
                 aria-hidden="true"
-                className="absolute left-3 inset-y-6 z-10 flex items-center pointer-events-none"
+                className="absolute left-2.5 inset-y-6 z-20 flex items-center pointer-events-none"
               >
                 <span
-                  className="font-display font-black uppercase tracking-tighter text-3xl sm:text-4xl leading-none text-white/[0.08] group-hover:text-white/[0.15] transition-colors duration-500 whitespace-nowrap"
+                  className="font-display font-black uppercase tracking-tighter text-2xl sm:text-3xl leading-none text-white/[0.10] group-hover:text-white/[0.18] transition-colors duration-500 whitespace-nowrap"
                   style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                 >
                   ARPAN PRAMANIK
                 </span>
               </div>
 
-              {/* Subtle Vertical Monospace Tag along Right Edge */}
+              {/* Subtle Vertical Monospace Tag along Right Margin */}
               <div
                 aria-hidden="true"
-                className="absolute right-3 top-6 z-10 pointer-events-none"
+                className="absolute right-2.5 top-6 z-20 pointer-events-none"
               >
                 <span
-                  className="font-mono text-[9.5px] tracking-[0.26em] uppercase text-zinc-400/70 group-hover:text-zinc-200 transition-colors duration-500 whitespace-nowrap"
+                  className="font-mono text-[9.5px] tracking-[0.26em] uppercase text-zinc-400/75 group-hover:text-zinc-200 transition-colors duration-500 whitespace-nowrap"
                   style={{ writingMode: 'vertical-rl' }}
                 >
                   AI/ML &amp; FULL-STACK
                 </span>
               </div>
 
-              {/* Full-Bleed Top-Aligned Portrait (B&W -> Color on Hover/Tap) */}
-              <Image
-                src="/about-image.png"
-                alt="Arpan Pramanik"
-                fill
-                sizes="(max-width: 1024px) 100vw, 34vw"
-                priority
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-                className={`object-cover object-top transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100 ${
-                  isPortraitColor ? 'grayscale-0 contrast-100 scale-[1.02]' : 'grayscale contrast-[1.08]'
-                }`}
-              />
+              {/* Inset Contained Portrait (Zero Hair/Hand Cropping on Rest & Hover) */}
+              <div className="relative w-full h-full min-h-[400px] sm:min-h-[460px] lg:min-h-full">
+                <Image
+                  src="/about-image.png"
+                  alt="Arpan Pramanik"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 34vw"
+                  priority
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="sync"
+                  className={`object-contain object-bottom origin-bottom transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] group-hover:grayscale-0 group-hover:contrast-100 ${
+                    isPortraitColor ? 'grayscale-0 contrast-100 scale-[1.02]' : 'grayscale contrast-[1.08]'
+                  }`}
+                />
+              </div>
 
               {/* Subtle Bottom Vignette */}
               <div
-                className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent z-10 pointer-events-none"
+                className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/25 to-transparent z-10 pointer-events-none"
                 aria-hidden="true"
               />
             </div>
