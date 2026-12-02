@@ -37,6 +37,7 @@ export default function AboutDossier() {
   const [hoveredSkill, setHoveredSkill] = useState(null)
   const [selectedCert, setSelectedCert] = useState(null)
   const [activeRoleIndex, setActiveRoleIndex] = useState(0)
+  const [isPortraitColor, setIsPortraitColor] = useState(false)
 
   // Reset mobile skill limit when category changes
   useEffect(() => {
@@ -135,88 +136,129 @@ export default function AboutDossier() {
           />
         </div>
 
-        {/* 2-Column Split: Profile Matrix + Narrative (Aligned at bottom via items-stretch) */}
+        {/* 2-Column Split: Editorial Cutout Portrait + Narrative (Aligned via items-stretch) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           
-          {/* Left: Spec Sheet & Identity Card (4 cols) */}
-          <div className="lg:col-span-4 flex flex-col">
-            <div className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] card-arch relative overflow-hidden shadow-lg flex flex-col justify-between h-full">
-              
-              {/* Identity Header */}
-              <div>
-                <div className="flex flex-col items-center text-center pb-6 mb-6 border-b border-[var(--border)]">
-                  {/* Profile Portrait Frame */}
-                  <div className="relative mb-4">
-                    <div className="w-28 h-32 rounded-2xl overflow-hidden border-2 border-[var(--accent)] shadow-md relative group bg-[var(--bg-secondary)] flex items-center justify-center">
-                      <Image
-                        src="/profile.webp"
-                        alt="Arpan Pramanik"
-                        width={112}
-                        height={128}
-                        priority
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="sync"
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  </div>
+          {/* Left: Interactive B&W -> Color PNG Cutout Stage & Spec Strip (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            {/* Cutout Portrait Stage with Vertical Background Typography */}
+            <div
+              onClick={() => setIsPortraitColor((prev) => !prev)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setIsPortraitColor((prev) => !prev)
+                }
+              }}
+              aria-label="Arpan Pramanik portrait — hover or press to toggle color"
+              className="group relative flex-1 min-h-[380px] sm:min-h-[430px] rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] card-arch overflow-hidden shadow-lg flex items-end justify-center cursor-pointer select-none"
+            >
+              {/* Subtle Radial Depth Backdrop */}
+              <div
+                className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,var(--bg-secondary),transparent_72%)] pointer-events-none"
+                aria-hidden="true"
+              />
 
-                  {/* Full Name */}
-                  <h2 className="text-xl sm:text-2xl font-display font-black tracking-tight text-[var(--text-primary)] leading-snug">
+              {/* Vertical Editorial Display Typography Behind PNG (Left Edge) */}
+              <div
+                aria-hidden="true"
+                className="absolute left-3 sm:left-4 inset-y-4 z-0 flex items-center pointer-events-none"
+              >
+                <span
+                  className="font-display font-black uppercase tracking-tighter text-5xl sm:text-6xl leading-none text-[var(--text-primary)]/[0.08] group-hover:text-[var(--text-primary)]/[0.14] transition-colors duration-500 whitespace-nowrap"
+                  style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                >
+                  ARPAN PRAMANIK
+                </span>
+              </div>
+
+              {/* Vertical Monospace Engineering Coordinates Behind PNG (Right Edge) */}
+              <div
+                aria-hidden="true"
+                className="absolute right-3.5 sm:right-5 top-6 bottom-24 z-0 flex items-start pointer-events-none"
+              >
+                <span
+                  className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.28em] uppercase text-[var(--text-tertiary)]/75 group-hover:text-[var(--text-secondary)] transition-colors duration-500 whitespace-nowrap"
+                  style={{ writingMode: 'vertical-rl' }}
+                >
+                  AI/ML ENGINEER • FULL-STACK ARCHITECT • 21.87°N
+                </span>
+              </div>
+
+              {/* Transparent PNG Subject (B&W by default -> Color on Hover/Tap) */}
+              <Image
+                src="/about-image.png"
+                alt="Arpan Pramanik"
+                width={640}
+                height={900}
+                priority
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
+                className={`relative z-10 w-auto h-[350px] sm:h-[405px] object-contain object-bottom transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100 ${
+                  isPortraitColor ? 'grayscale-0 contrast-100 scale-[1.02]' : 'grayscale contrast-[1.08]'
+                }`}
+              />
+
+              {/* Soft Bottom Gradient Scrim */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--bg-card)] via-[var(--bg-card)]/75 to-transparent z-20 pointer-events-none"
+                aria-hidden="true"
+              />
+
+              {/* Floating Identity Bar */}
+              <div className="absolute inset-x-4 bottom-4 z-30 flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]/85 backdrop-blur-md">
+                <div className="min-w-0">
+                  <h2 className="text-sm sm:text-base font-display font-black tracking-tight text-[var(--text-primary)] leading-tight truncate">
                     Arpan Pramanik
                   </h2>
-
-                  {/* Academic Degree */}
-                  <p className="font-mono text-xs text-[var(--text-secondary)] mt-1.5 font-medium">
+                  <p className="font-mono text-[10px] sm:text-[11px] text-[var(--text-secondary)] truncate">
                     B.Tech CSE (AI &amp; ML)
                   </p>
-
-                  {/* Location */}
-                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs text-[var(--text-tertiary)] mt-1">
-                    <MapPin size={12} className="text-[var(--accent)] shrink-0" />
-                    <span>West Bengal, India</span>
-                  </div>
                 </div>
+                <div className="flex items-center gap-1 font-mono text-[10px] text-[var(--text-tertiary)] shrink-0">
+                  <MapPin size={11} className="text-[var(--accent)] shrink-0" />
+                  <span>WB, India</span>
+                </div>
+              </div>
+            </div>
 
-                {/* Specification Table */}
-                <div className="space-y-3 font-mono text-xs text-[var(--text-secondary)]">
-                  <div className="flex justify-between items-center py-1.5 border-b border-[var(--border)]">
-                    <span className="text-[var(--text-tertiary)]">INSTITUTION</span>
-                    <span className="font-semibold text-[var(--text-primary)] text-right">The Neotia University</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1.5 border-b border-[var(--border)]">
-                    <span className="text-[var(--text-tertiary)]">CORE FOCUS</span>
-                    <span className="font-bold text-[var(--accent)] text-right">AI Agents &amp; Full-Stack</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1.5 border-b border-[var(--border)]">
-                    <span className="text-[var(--text-tertiary)]">DEPLOYMENTS</span>
-                    <span className="font-semibold text-[var(--text-primary)] text-right">10+ Production Systems</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1.5">
-                    <span className="text-[var(--text-tertiary)]">RESEARCH</span>
-                    <span className="font-semibold text-[var(--text-primary)] text-right">4 Conference Papers</span>
-                  </div>
+            {/* Compact 2x2 Spec Strip + Download CV */}
+            <div className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] space-y-3">
+              <div className="grid grid-cols-2 gap-2.5 font-mono text-[11px]">
+                <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border)]/60">
+                  <span className="block text-[9px] text-[var(--text-tertiary)] uppercase">Institution</span>
+                  <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">The Neotia Univ.</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border)]/60">
+                  <span className="block text-[9px] text-[var(--text-tertiary)] uppercase">Core Focus</span>
+                  <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">AI Agents &amp; Systems</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border)]/60">
+                  <span className="block text-[9px] text-[var(--text-tertiary)] uppercase">Deployments</span>
+                  <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">10+ Production</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border)]/60">
+                  <span className="block text-[9px] text-[var(--text-tertiary)] uppercase">Research</span>
+                  <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">4 Conference Papers</span>
                 </div>
               </div>
 
-              {/* Download CV Action pinned to bottom */}
-              <div className="pt-6 mt-auto">
-                <a
-                  href={personalInfo.resume}
-                  download
-                  className="w-full py-3 rounded-xl font-display font-semibold text-xs flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all card-arch cursor-pointer shadow-xs"
-                >
-                  <Download size={14} />
-                  <span>Download Curriculum Vitae</span>
-                </a>
-              </div>
-
+              <a
+                href={personalInfo.resume}
+                download
+                className="w-full py-3 rounded-xl font-display font-semibold text-xs flex items-center justify-center gap-2 border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all card-arch cursor-pointer shadow-xs"
+              >
+                <Download size={14} />
+                <span>Download Curriculum Vitae</span>
+              </a>
             </div>
           </div>
 
-          {/* Right: Bio Narrative & Engineering Pillars (8 cols, Aligned with Left Card) */}
-          <div className="lg:col-span-8 flex flex-col justify-between h-full space-y-6 lg:space-y-0">
+          {/* Right: Bio Narrative & Engineering Pillars (7 cols, Aligned with Left Column) */}
+          <div className="lg:col-span-7 flex flex-col justify-between h-full space-y-6 lg:space-y-0">
             
             {/* Editorial Bio */}
             <div className="space-y-4 font-body text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
