@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import { 
@@ -22,8 +22,6 @@ import {
   Database,
   CheckCircle2,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
   Briefcase
 } from 'lucide-react'
 import { personalInfo } from '../data/personalInfo'
@@ -32,17 +30,9 @@ import { experienceData } from '../data/experience'
 import { certificatesData } from '../data/certificates'
 
 export default function AboutDossier() {
-  const [activeCategory, setActiveCategory] = useState('all')
-  const [showAllSkills, setShowAllSkills] = useState(false)
-  const [hoveredSkill, setHoveredSkill] = useState(null)
   const [selectedCert, setSelectedCert] = useState(null)
   const [activeRoleIndex, setActiveRoleIndex] = useState(0)
   const [isPortraitColor, setIsPortraitColor] = useState(false)
-
-  // Reset mobile skill limit when category changes
-  useEffect(() => {
-    setShowAllSkills(false)
-  }, [activeCategory])
 
   // Lock body scroll, pause Lenis, and handle Escape key when modal is open
   useEffect(() => {
@@ -66,39 +56,6 @@ export default function AboutDossier() {
       }
     }
   }, [selectedCert])
-
-  // Flattened all skills with category tagging
-  const allSkills = useMemo(() => {
-    const list = []
-    domainEcosystem.forEach((domain) => {
-      domain.clusters.forEach((cluster) => {
-        cluster.skills.forEach((skill) => {
-          list.push({
-            ...skill,
-            categoryId: domain.id,
-            categoryName: domain.category,
-            clusterName: cluster.name
-          })
-        })
-      })
-    })
-    return list
-  }, [])
-
-  // Filter skills by category
-  const filteredSkills = useMemo(() => {
-    if (activeCategory === 'all') return allSkills
-    return allSkills.filter((s) => s.categoryId === activeCategory)
-  }, [activeCategory, allSkills])
-
-  // Category Tabs (Streamlined to 4 authentic categories)
-  const categories = [
-    { id: 'all', label: 'All Stack' },
-    { id: 'ai-ml', label: 'AI & Machine Learning' },
-    { id: 'full-stack', label: 'Full-Stack Systems' },
-    { id: 'data-cloud', label: 'Data & Cloud' },
-    { id: 'tooling-mlops', label: 'MLOps & Tooling' }
-  ]
 
   const activeRole = experienceData[activeRoleIndex] || experienceData[0]
 
@@ -290,7 +247,7 @@ export default function AboutDossier() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-         ZONE 2: THE INTERACTIVE TOOL MATRIX (STABLE CONTAINER)
+         ZONE 2: DOMAIN-DRIVEN BENTO TECH STACK
          ───────────────────────────────────────────────────────────── */}
       <section className="relative">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -304,121 +261,85 @@ export default function AboutDossier() {
               TECHNICAL ECOSYSTEM &amp; CAPABILITIES.
             </h2>
           </div>
-          {/* Active Hover Telemetry readout */}
-          <div className="font-mono text-xs text-[var(--text-tertiary)] hidden sm:block">
-            {hoveredSkill ? (
-              <span className="text-[var(--accent)] font-semibold">
-                ACTIVE: {hoveredSkill.name} • {hoveredSkill.role}
-              </span>
-            ) : (
-              <span>HOVER OVER ANY TOOL TO INSPECT ROLE</span>
-            )}
+          {/* Static Domain Count Readout (Zero Layout Shift) */}
+          <div className="font-mono text-xs text-[var(--text-tertiary)] hidden sm:block shrink-0">
+            <span>4 CORE ENGINEERING DOMAINS</span>
           </div>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat.id
+        {/* 2x2 Bento Domain Architecture */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {domainEcosystem.map((domain) => {
+            const domainSkills = domain.clusters.flatMap((c) => c.skills)
+
             return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className="relative px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors cursor-pointer border border-[var(--border)]"
-                style={{
-                  background: isActive ? 'var(--text-primary)' : 'var(--bg-card)',
-                  color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                  borderColor: isActive ? 'var(--text-primary)' : 'var(--border)'
-                }}
+              <div
+                key={domain.id}
+                className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--border-hover)] transition-colors duration-300 flex flex-col justify-between gap-5"
               >
-                {cat.label}
-              </button>
+                {/* Domain Header */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-wider uppercase text-[var(--text-tertiary)]">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="font-bold text-[var(--accent)]">[{domain.index}]</span>
+                      <span className="truncate">{domain.tagline}</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] shrink-0">
+                      {domainSkills.length} TOOLS
+                    </span>
+                  </div>
+
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-[var(--text-primary)] tracking-tight">
+                    {domain.category}
+                  </h3>
+
+                  <p className="font-body text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                    {domain.description}
+                  </p>
+                </div>
+
+                {/* Tactile Tool Chips (Zero Geometric Shift, Zero Sibling Dimming) */}
+                <div className="flex flex-wrap gap-2.5 pt-3 border-t border-[var(--border)]">
+                  {domainSkills.map((skill) => (
+                    <div
+                      key={skill.name}
+                      className="group/chip inline-flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/65 hover:bg-[var(--bg-secondary)] hover:border-[var(--text-primary)] transition-colors duration-200 cursor-default"
+                    >
+                      {/* Tool Icon */}
+                      <div className="w-5 h-5 flex items-center justify-center shrink-0">
+                        {typeof skill.logo === 'string' && skill.logo.startsWith('http') ? (
+                          <img
+                            src={skill.logo}
+                            alt={skill.name}
+                            width={20}
+                            height={20}
+                            loading="lazy"
+                            className="w-5 h-5 object-contain transition-transform duration-200 group-hover/chip:scale-110"
+                          />
+                        ) : typeof skill.logo === 'string' ? (
+                          <span className="text-base leading-none">{skill.logo}</span>
+                        ) : (
+                          <span className="px-1 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border)] font-mono text-[8px] font-bold text-[var(--accent)] leading-none">
+                            {skill.tag || 'AI'}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Tool Name & Role */}
+                      <div className="min-w-0">
+                        <div className="font-display font-semibold text-xs text-[var(--text-primary)] leading-none">
+                          {skill.name}
+                        </div>
+                        <div className="font-mono text-[9.5px] text-[var(--text-tertiary)] group-hover/chip:text-[var(--text-secondary)] transition-colors leading-none mt-1">
+                          {skill.role}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )
           })}
-        </div>
-
-        {/* Stable Tool Grid Container (min-h prevents layout jumping) */}
-        <div className="min-h-[220px] sm:min-h-[190px]">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            <AnimatePresence mode="popLayout">
-              {filteredSkills.map((skill, index) => {
-                const isHovered = hoveredSkill?.name === skill.name
-                const isDimmed = hoveredSkill && !isHovered
-
-                return (
-                  <motion.div
-                    key={skill.name}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: isDimmed ? 0.4 : 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
-                    onMouseEnter={() => setHoveredSkill(skill)}
-                    onMouseLeave={() => setHoveredSkill(null)}
-                    whileHover={{ y: -3, scale: 1.03 }}
-                    className={`p-3.5 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] card-arch flex-col items-center text-center justify-center transition-all cursor-default relative group ${
-                      index >= 6 && !showAllSkills ? 'hidden sm:flex' : 'flex'
-                    }`}
-                    style={{
-                      borderColor: isHovered ? 'var(--accent)' : 'var(--border)'
-                    }}
-                  >
-                    {/* Tool Icon */}
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-2 overflow-hidden shrink-0">
-                      {typeof skill.logo === 'string' && skill.logo.startsWith('http') ? (
-                        <img
-                          src={skill.logo}
-                          alt={skill.name}
-                          width={28}
-                          height={28}
-                          loading="lazy"
-                          className="w-7 h-7 object-contain transition-transform group-hover:scale-110"
-                        />
-                      ) : typeof skill.logo === 'string' ? (
-                        <span className="text-xl">{skill.logo}</span>
-                      ) : (
-                        <div className="w-7 h-7 rounded bg-[var(--bg-secondary)] border border-[var(--border)] flex items-center justify-center font-mono text-[9px] font-bold text-[var(--accent)]">
-                          {skill.tag || 'AI'}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Tool Name */}
-                    <div className="font-display font-bold text-xs text-[var(--text-primary)] truncate max-w-full">
-                      {skill.name}
-                    </div>
-
-                    {/* Role Subtext */}
-                    <div className="font-mono text-[10px] text-[var(--text-tertiary)] mt-0.5 truncate max-w-full">
-                      {skill.role}
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-
-          {/* Mobile "See More Stack" Expand / Collapse Action */}
-          {filteredSkills.length > 6 && (
-            <div className="mt-5 flex justify-center sm:hidden">
-              <button
-                type="button"
-                onClick={() => setShowAllSkills((prev) => !prev)}
-                className="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-xs font-semibold flex items-center gap-2 transition-all card-arch cursor-pointer shadow-xs active:scale-95"
-              >
-                {showAllSkills ? (
-                  <>
-                    <span>Show Less Stack</span>
-                    <ChevronUp size={14} />
-                  </>
-                ) : (
-                  <>
-                    <span>See More Stack (+{filteredSkills.length - 6})</span>
-                    <ChevronDown size={14} />
-                  </>
-                )}
-              </button>
-            </div>
-          )}
         </div>
       </section>
 
