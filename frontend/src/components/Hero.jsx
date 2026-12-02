@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import { Github, Linkedin, Mail, Download, ArrowRight, Copy, Check, Terminal, ChevronDown, Sparkles, Brain, Layers, Cpu } from 'lucide-react'
 import { personalInfo } from '../data/personalInfo'
@@ -36,6 +36,52 @@ const InteractiveWord = ({ text }) => {
       {text.split('').map((c, i) => (
         <InteractiveLetter key={i} char={c} />
       ))}
+    </span>
+  )
+}
+
+// Mobile & edge-device masked kinetic word reveal (zero-CLS, GPU-light, no blur)
+const MobileKineticWord = ({ text, baseDelay = 0, skipAnimation = false, isActive = true, onCompleteLast }) => {
+  const prefersReducedMotion = useReducedMotion()
+  const shouldSkip = skipAnimation || prefersReducedMotion
+  const chars = text.split('')
+
+  return (
+    <span className="inline-flex items-center overflow-hidden py-0.5">
+      {chars.map((char, i) => {
+        const isLast = i === chars.length - 1
+        return (
+          <motion.span
+            key={i}
+            initial={shouldSkip ? { y: '0%', opacity: 1 } : { y: '115%', opacity: 0 }}
+            animate={
+              shouldSkip || isActive
+                ? { y: '0%', opacity: 1 }
+                : { y: '115%', opacity: 0 }
+            }
+            transition={{
+              duration: shouldSkip ? 0 : 0.55,
+              delay: shouldSkip ? 0 : baseDelay + i * 0.032,
+              ease: [0.16, 1, 0.3, 1]
+            }}
+            onAnimationComplete={() => {
+              if (
+                isLast &&
+                isActive &&
+                !shouldSkip &&
+                onCompleteLast &&
+                typeof window !== 'undefined' &&
+                window.matchMedia('(max-width: 639px)').matches
+              ) {
+                onCompleteLast()
+              }
+            }}
+            className="hero-name-letter inline-block tracking-tight select-none"
+          >
+            {char}
+          </motion.span>
+        )
+      })}
     </span>
   )
 }
@@ -148,9 +194,16 @@ const Hero = ({ isIntroComplete = true }) => {
   const [cycleIndex, setCycleIndex] = useState(() => (hasSeenNameCycle ? nameCycleData.length - 1 : 0))
   const heroRef = useRef(null)
 
-  // Manage Multi-Language Name Cycle Timer (only runs on initial open/refresh)
+  // Manage Multi-Language Name Cycle Timer (desktop/tablet only, runs on initial open/refresh)
   useEffect(() => {
-    if (!isIntroComplete || hasSeenNameCycle) return
+    if (hasSeenNameCycle) {
+      if (cycleIndex < nameCycleData.length - 1) {
+        setCycleIndex(nameCycleData.length - 1)
+      }
+      return
+    }
+    if (!isIntroComplete) return
+    if (window.matchMedia('(max-width: 639px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setCycleIndex(nameCycleData.length - 1)
       setHasSeenNameCycle()
@@ -319,47 +372,85 @@ const Hero = ({ isIntroComplete = true }) => {
             Arpan Pramanik — AI/ML Engineer &amp; Full-Stack Developer
           </span>
           <div aria-hidden="true" className="w-full flex justify-center items-center select-none">
-            <AnimatePresence mode="wait">
-              {!isFinalEnglish ? (
-                /* Regional Language Cycle Step (Bengali, Hindi, Tamil, Telugu) */
-                <motion.div
-                  key={currentLangObj.lang}
-                  initial={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, scale: 1.05, filter: 'blur(8px)' }}
-                  transition={{ duration: 0.25, ease: 'easeOut' }}
-                  className="text-center w-full"
-                >
-                  <div
-                    className="font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[var(--text-primary)] via-[var(--text-primary)] to-[var(--text-tertiary)]"
-                    style={{ fontFamily: currentLangObj.fontFamily }}
+            {/* Desktop / Tablet (>= 640px): Multi-Language Name Cycle -> Monumental Spring State */}
+            <div className="hidden sm:flex w-full justify-center items-center">
+              <AnimatePresence mode="wait">
+                {!isFinalEnglish ? (
+                  /* Regional Language Cycle Step (Bengali, Hindi, Tamil, Telugu) */
+                  <motion.div
+                    key={currentLangObj.lang}
+                    initial={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }}
+                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0, scale: 1.05, filter: 'blur(8px)' }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                    className="text-center w-full"
                   >
-                    {currentLangObj.text}
-                  </div>
-                </motion.div>
-              ) : (
-                /* Final English Resting State: Monumental Heading Perfectly Proportioned */
-                <motion.div
-                  key="english-final"
-                  initial={{ y: -25, opacity: 0, scale: 0.95, filter: 'blur(8px)' }}
-                  animate={{ y: 0, opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 140,
-                    damping: 16,
-                    mass: 0.8
-                  }}
-                  className="hero-name-wrapper font-display font-black tracking-tight leading-none uppercase text-center flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 md:gap-4 max-w-full"
-                  style={{
-                    fontSize: 'clamp(2.2rem, 5.2vw, 4.75rem)',
-                    letterSpacing: '-0.03em'
-                  }}
-                >
-                  <InteractiveWord text="ARPAN" />
-                  <InteractiveWord text="PRAMANIK" />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    <div
+                      className="font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[var(--text-primary)] via-[var(--text-primary)] to-[var(--text-tertiary)]"
+                      style={{ fontFamily: currentLangObj.fontFamily }}
+                    >
+                      {currentLangObj.text}
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* Final English Resting State: Monumental Heading Perfectly Proportioned */
+                  <motion.div
+                    key="english-final"
+                    initial={{ y: -25, opacity: 0, scale: 0.95, filter: 'blur(8px)' }}
+                    animate={{ y: 0, opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 140,
+                      damping: 16,
+                      mass: 0.8
+                    }}
+                    className="hero-name-wrapper font-display font-black tracking-tight leading-none uppercase text-center flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 md:gap-4 max-w-full"
+                    style={{
+                      fontSize: 'clamp(2.2rem, 5.2vw, 4.75rem)',
+                      letterSpacing: '-0.03em'
+                    }}
+                  >
+                    <InteractiveWord text="ARPAN" />
+                    <InteractiveWord text="PRAMANIK" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile & Edge Devices (< 640px): Zero-CLS Architectural Kinetic Stagger Reveal */}
+            <div
+              className="flex sm:hidden hero-name-wrapper font-display font-black tracking-tight leading-none uppercase text-center flex-col items-center justify-center gap-1 max-w-full"
+              style={{
+                fontSize: 'clamp(2rem, 8.2vw, 2.75rem)',
+                letterSpacing: '-0.03em'
+              }}
+            >
+              <MobileKineticWord
+                text="ARPAN"
+                baseDelay={0.04}
+                skipAnimation={hasSeenNameCycle}
+                isActive={isIntroComplete}
+              />
+              <MobileKineticWord
+                text="PRAMANIK"
+                baseDelay={0.18}
+                skipAnimation={hasSeenNameCycle}
+                isActive={isIntroComplete}
+                onCompleteLast={setHasSeenNameCycle}
+              />
+              {/* Precision Blueprint Hairline Accent */}
+              <motion.span
+                initial={hasSeenNameCycle ? { scaleX: 1, opacity: 0.35 } : { scaleX: 0, opacity: 0 }}
+                animate={
+                  hasSeenNameCycle || isIntroComplete
+                    ? { scaleX: 1, opacity: 0.35 }
+                    : { scaleX: 0, opacity: 0 }
+                }
+                transition={{ duration: 0.5, delay: hasSeenNameCycle ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-1.5 h-px w-16 bg-gradient-to-r from-transparent via-[var(--text-tertiary)] to-transparent origin-center"
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </h1>
 
