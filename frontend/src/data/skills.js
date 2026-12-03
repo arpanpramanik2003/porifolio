@@ -58,7 +58,7 @@ export const domainEcosystem = [
           { name: 'Supabase (pgvector)', role: 'Vector Search Engine', logo: devicon('supabase') },
           { name: 'MongoDB', role: 'Document Database', logo: devicon('mongodb') },
           { name: 'Docker', role: 'Reproducible Containers', logo: devicon('docker') },
-          { name: 'AWS', role: 'Cloud Infrastructure', logo: devicon('amazonwebservices', 'plain-wordmark') },
+          { name: 'AWS', role: 'Cloud Infrastructure', logo: 'aws' },
           { name: 'GitHub Actions', role: 'CI/CD Automation', logo: devicon('githubactions') }
         ]
       }
@@ -76,7 +76,7 @@ export const domainEcosystem = [
         skills: [
           { name: 'Git & GitHub', role: 'Version Control', logo: devicon('git') },
           { name: 'Linux', role: 'Server Administration', logo: devicon('linux') },
-          { name: 'Vercel', role: 'Edge Deployment', logo: devicon('vercel') }
+          { name: 'Vercel', role: 'Edge Deployment', logo: 'vercel' }
         ]
       }
     ]

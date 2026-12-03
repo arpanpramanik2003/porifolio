@@ -168,7 +168,18 @@ const Skills = () => {
                               }}
                             >
                               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                                {skill.logo ? (
+                                {skill.logo === 'aws' ? (
+                                  <svg viewBox="0 0 40 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true">
+                                    <text x="1" y="13" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="-0.5" fill="var(--text-primary)">
+                                      aws
+                                    </text>
+                                    <path d="M4 17.2c5.2 3.2 12.6 4.1 18.8 2.1.7-.2 1.2.4.7.9-5.8 3.6-14.2 2.9-20.1-1.6-.6-.4-.1-1.7.6-1.4zm19.5-.8c-.5-.6-3.1-.3-4.3-.1-.4.1-.4-.3-.1-.5 2.1-1.5 5.5-1.1 5.9-.6.4.5-.1 4-2.1 5.7-.3.3-.6.1-.5-.2.5-1.1 1.5-3.7 1.1-4.3z" fill="#FF9900" />
+                                  </svg>
+                                ) : skill.logo === 'vercel' ? (
+                                  <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 fill-[var(--text-primary)] shrink-0" aria-hidden="true">
+                                    <path d="M12 2L24 22H0L12 2Z" />
+                                  </svg>
+                                ) : skill.logo ? (
                                   typeof skill.logo === 'string' && skill.logo.startsWith('http') ? (
                                     <img src={skill.logo} alt={`${skill.name} logo`} width="20" height="20" loading="lazy" decoding="async" className="w-4 h-4 sm:w-5 sm:h-5 object-contain shrink-0" />
                                   ) : (
